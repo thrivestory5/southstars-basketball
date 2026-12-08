@@ -7,7 +7,7 @@
   <meta name="description" content="Southstars Basketball (@southstars_basketball_) — Klub basket profesional dengan pembinaan modern, sarana latihan berstandar FIBA, metode latihan berbasis sport science, dan pendaftaran anggota baru." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script type="importmap">
     {
@@ -18,18 +18,45 @@
   </script>
 </head>
 <body>
+  <!-- Film Grain & Scroll Progress HUD -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Custom Magnetic Cursor -->
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true">
+    <span class="cursor-label" id="cursor-label"></span>
+  </div>
+
+  <!-- Editorial Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-brand">
+        <span class="mono-tag">EST. 2026 // PRO ACADEMY</span>
+        <div class="preloader-title">SOUTHSTARS</div>
+      </div>
+      <div class="preloader-bar-wrap">
+        <div class="preloader-bar" id="preloader-bar"></div>
+      </div>
+      <div class="preloader-meta">
+        <span>INITIALIZING 3D COURT TELEMETRY</span>
+        <span class="preloader-pct" id="preloader-pct">00%</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Background 3D WebGL Canvas -->
   <canvas id="bg-3d-canvas" aria-hidden="true"></canvas>
 
   <!-- Navigation -->
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
-      <a href="#hero" class="brand" aria-label="Southstars Basketball Home">
+      <a href="#hero" class="brand magnetic" data-cursor="HOME" aria-label="Southstars Basketball Home">
         <div class="brand-emblem">
           <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="brand-svg">
-            <circle cx="24" cy="24" r="21" stroke="url(#goldGrad)" stroke-width="2.5" />
-            <path d="M9 24H39M24 9V39" stroke="rgba(251,191,36,0.45)" stroke-width="1.5" />
-            <path d="M12.5 13.5C18 19 18 29 12.5 34.5M35.5 13.5C30 19 30 29 35.5 34.5" stroke="rgba(251,191,36,0.45)" stroke-width="1.5" />
+            <circle cx="24" cy="24" r="21" stroke="url(#goldGrad)" stroke-width="2.2" />
+            <path d="M9 24H39M24 9V39" stroke="rgba(251,191,36,0.4)" stroke-width="1.4" />
+            <path d="M12.5 13.5C18 19 18 29 12.5 34.5M35.5 13.5C30 19 30 29 35.5 34.5" stroke="rgba(251,191,36,0.4)" stroke-width="1.4" />
             <path d="M24 11L27.4 18.8L35.8 19.6L29.5 25.2L31.4 33.4L24 29L16.6 33.4L18.5 25.2L12.2 19.6L20.6 18.8L24 11Z" fill="url(#goldGrad)" />
             <defs>
               <linearGradient id="goldGrad" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
@@ -47,18 +74,18 @@
       </a>
 
       <nav class="nav-links" id="nav-links">
-        <a href="#programs">Program</a>
-        <a href="#facilities">Sarana Latihan</a>
-        <a href="#methodology">Metode Latihan</a>
-        <a href="#register">Pendaftaran</a>
+        <a href="#programs" data-cursor="01"><span>01</span> Program</a>
+        <a href="#facilities" data-cursor="02"><span>02</span> Sarana</a>
+        <a href="#methodology" data-cursor="03"><span>03</span> Metode</a>
+        <a href="#register" data-cursor="04"><span>04</span> Pendaftaran</a>
       </nav>
 
       <div class="nav-actions">
-        <a href="https://www.instagram.com/southstars_basketball_" target="_blank" rel="noopener noreferrer" class="ig-pill" aria-label="Instagram Southstars Basketball">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+        <a href="https://www.instagram.com/southstars_basketball_" target="_blank" rel="noopener noreferrer" class="ig-pill magnetic" data-cursor="IG" aria-label="Instagram Southstars Basketball">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
           <span>@southstars_basketball_</span>
         </a>
-        <a href="#register" class="btn btn-primary btn-sm">Daftar Anggota</a>
+        <a href="#register" class="btn btn-primary btn-sm magnetic" data-cursor="JOIN">Daftar Anggota</a>
         <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
@@ -67,39 +94,45 @@
   </header>
 
   <main>
-    <!-- Hero Section with 3D Motion -->
+    <!-- Hero Section with 3D Motion & Editorial Scale -->
     <section class="hero" id="hero">
+      <div class="container hero-top-hud" data-reveal>
+        <span class="mono-tag">[00 // PRO BASKETBALL ACADEMY]</span>
+        <span class="mono-tag">FIBA STANDARD • SPORT SCIENCE • @SOUTHSTARS_BASKETBALL_</span>
+      </div>
+
       <div class="container hero-grid">
         <div class="hero-content" data-reveal>
           <div class="hero-badge">
             <span class="pulse-dot"></span>
-            <span>OFFICIAL PRO BASKETBALL ACADEMY • @SOUTHSTARS_BASKETBALL_</span>
+            <span>OPEN RECRUITMENT 2026 — TRIAL &amp; SKILL ASSESSMENT</span>
           </div>
           <h1 class="hero-title">
-            FORGE YOUR GAME.<br />
-            <span class="text-gradient">OWN THE COURT.</span>
+            <span class="line-wrap"><span class="line-inner">FORGE YOUR</span></span>
+            <span class="line-wrap"><span class="line-inner text-gradient">GAME. OWN</span></span>
+            <span class="line-wrap"><span class="line-inner">THE COURT.</span></span>
           </h1>
           <p class="hero-desc">
-            Klub &amp; akademi basket profesional yang menggabungkan kurikulum pembinaan modern, sport science, fasilitas berstandar FIBA, dan atmosfer kompetitif untuk mencetak bintang masa depan.
+            Klub &amp; akademi basket profesional yang menggabungkan kurikulum pembinaan modern, <em>sport science</em>, fasilitas berstandar FIBA, dan atmosfer kompetitif untuk mencetak bintang masa depan.
           </p>
           <div class="hero-cta">
-            <a href="#register" class="btn btn-primary btn-lg">
+            <a href="#register" class="btn btn-primary btn-lg magnetic" data-cursor="JOIN">
               <span>Daftar Anggota Baru</span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
-            <a href="#methodology" class="btn btn-glass btn-lg">
+            <a href="#methodology" class="btn btn-glass btn-lg magnetic" data-cursor="EXPLORE">
               <span>Eksplor Metode Latihan</span>
             </a>
           </div>
 
           <div class="hero-stats">
             <div class="stat-item">
-              <span class="stat-num" data-count="450">450+</span>
+              <span class="stat-num" data-counter="450" data-suffix="+">450+</span>
               <span class="stat-label">Atlet Aktif</span>
             </div>
             <div class="stat-divider"></div>
             <div class="stat-item">
-              <span class="stat-num">12</span>
+              <span class="stat-num" data-counter="12" data-suffix="">12</span>
               <span class="stat-label">Pelatih Berlisensi</span>
             </div>
             <div class="stat-divider"></div>
@@ -112,11 +145,11 @@
 
         <!-- Interactive 3D Floating Pro Card / Telemetry -->
         <div class="hero-3d-stage" data-reveal>
-          <div class="holo-card tilt-3d" id="hero-holo-card">
+          <div class="holo-card tilt-3d" id="hero-holo-card" data-cursor="3D">
             <div class="holo-card-glow"></div>
             <div class="holo-top">
-              <span class="holo-tag">PRO CLUB TELEMETRY</span>
-              <span class="holo-live">● 3D MOTION ACTIVE</span>
+              <span class="holo-tag">TELEMETRY // LAB-01</span>
+              <span class="holo-live">● 3D MOTION LIVE</span>
             </div>
             <div class="holo-center">
               <div class="court-radar">
@@ -131,11 +164,11 @@
             </div>
             <div class="holo-metrics">
               <div class="metric-box">
-                <span class="m-label">Shooting Lab</span>
+                <span class="m-label">SHOOTING LAB</span>
                 <span class="m-val">500+ Reps/Sesi</span>
               </div>
               <div class="metric-box">
-                <span class="m-label">Court Standard</span>
+                <span class="m-label">COURT FLOOR</span>
                 <span class="m-val">FIBA Maple</span>
               </div>
             </div>
@@ -173,15 +206,20 @@
     <!-- Programs / Club Pathway -->
     <section class="section" id="programs">
       <div class="container">
-        <div class="section-header" data-reveal>
-          <span class="section-eyebrow">CLUB PATHWAY</span>
-          <h2 class="section-title">DIVISI &amp; PROGRAM <span class="text-gradient">PEMBINAAN</span></h2>
+        <div class="section-header-editorial" data-reveal>
+          <div>
+            <span class="mono-tag">[01 // CLUB PATHWAY]</span>
+            <h2 class="section-title">DIVISI &amp; PROGRAM <span class="text-gradient">PEMBINAAN</span></h2>
+          </div>
           <p class="section-subtitle">Program berjenjang yang dirancang untuk setiap level kemampuan — dari pengenalan fundamental hingga persiapan kompetisi profesional.</p>
         </div>
 
         <div class="cards-grid-3">
-          <article class="glass-card tilt-3d program-card" data-reveal>
-            <div class="card-badge">U-10 &amp; U-12</div>
+          <article class="glass-card tilt-3d program-card" data-reveal data-cursor="SELECT">
+            <div class="card-top-row">
+              <span class="mono-tag">TIER // 01</span>
+              <div class="card-badge">U-10 &amp; U-12</div>
+            </div>
             <h3>Rising Stars</h3>
             <p class="card-desc">Fondasi koordinasi motorik, penguasaan bola dua tangan, footwork dasar, serta membangun kecintaan dan sportivitas di lapangan.</p>
             <ul class="card-list">
@@ -189,11 +227,14 @@
               <li>Shooting Form Mechanics</li>
               <li>3x3 Fun Scrimmage &amp; Agility</li>
             </ul>
-            <a href="#register" class="card-link" data-program="Rising Stars (U-10 / U-12)">Pilih Divisi Ini →</a>
+            <a href="#register" class="card-link magnetic" data-program="Rising Stars (U-10 / U-12)">Pilih Divisi Ini →</a>
           </article>
 
-          <article class="glass-card tilt-3d program-card featured" data-reveal>
-            <div class="card-badge badge-gold">U-14 &amp; U-16 • MOST POPULAR</div>
+          <article class="glass-card tilt-3d program-card featured" data-reveal data-cursor="POPULAR">
+            <div class="card-top-row">
+              <span class="mono-tag">TIER // 02</span>
+              <div class="card-badge badge-gold">U-14 &amp; U-16 • ELITE</div>
+            </div>
             <h3>Junior Elite</h3>
             <p class="card-desc">Akselerasi teknik individu, pembacaan situasi pertandingan (Basketball IQ), eksekusi Pick &amp; Roll, dan ketahanan fisik kompetitif.</p>
             <ul class="card-list">
@@ -201,11 +242,14 @@
               <li>Tactical Spacing &amp; Team Defense</li>
               <li>Liga &amp; Turnamen Regional Exposure</li>
             </ul>
-            <a href="#register" class="card-link" data-program="Junior Elite (U-14 / U-16)">Pilih Divisi Ini →</a>
+            <a href="#register" class="card-link magnetic" data-program="Junior Elite (U-14 / U-16)">Pilih Divisi Ini →</a>
           </article>
 
-          <article class="glass-card tilt-3d program-card" data-reveal>
-            <div class="card-badge">U-18 &amp; SENIOR</div>
+          <article class="glass-card tilt-3d program-card" data-reveal data-cursor="PRO">
+            <div class="card-top-row">
+              <span class="mono-tag">TIER // 03</span>
+              <div class="card-badge">U-18 &amp; SENIOR</div>
+            </div>
             <h3>Varsity &amp; Pro Prep</h3>
             <p class="card-desc">Intensitas level klub profesional dengan video analysis, strength &amp; conditioning terukur, serta simulasi pertandingan bertekanan tinggi.</p>
             <ul class="card-list">
@@ -213,7 +257,7 @@
               <li>Explosive Plyometrics &amp; Recovery</li>
               <li>Film Breakdown &amp; Scouting</li>
             </ul>
-            <a href="#register" class="card-link" data-program="Varsity & Pro Prep (U-18+)">Pilih Divisi Ini →</a>
+            <a href="#register" class="card-link magnetic" data-program="Varsity & Pro Prep (U-18+)">Pilih Divisi Ini →</a>
           </article>
         </div>
       </div>
@@ -222,16 +266,22 @@
     <!-- Sarana Latihan (Facilities) -->
     <section class="section section-alt" id="facilities">
       <div class="container">
-        <div class="section-header" data-reveal>
-          <span class="section-eyebrow">SARANA LATIHAN</span>
-          <h2 class="section-title">FASILITAS BERSTANDAR <span class="text-gradient">KLUB PROFESIONAL</span></h2>
+        <div class="section-header-editorial" data-reveal>
+          <div>
+            <span class="mono-tag">[02 // SARANA LATIHAN]</span>
+            <h2 class="section-title">FASILITAS BERSTANDAR <span class="text-gradient">KLUB PROFESIONAL</span></h2>
+          </div>
           <p class="section-subtitle">Lingkungan latihan modern yang dirancang untuk memaksimalkan performa atlet dan meminimalkan risiko cedera.</p>
         </div>
 
         <div class="showcase-split">
-          <div class="showcase-visual tilt-3d" data-reveal>
+          <div class="showcase-visual tilt-3d" data-reveal data-cursor="ARENA">
             <div class="visual-frame">
               <img src="images/facility-arena.jpg" alt="Ilustrasi Sarana Latihan Indoor Arena Southstars Basketball" loading="lazy" />
+              <div class="visual-hud-top">
+                <span class="mono-tag">CAM-01 // INDOOR ARENA</span>
+                <span class="mono-tag">FIBA SPEC</span>
+              </div>
               <div class="visual-overlay">
                 <span class="overlay-chip">FIBA HARDWOOD ARENA</span>
                 <span class="overlay-chip">SMART SHOOTING LAB</span>
@@ -240,7 +290,6 @@
           </div>
 
           <div class="showcase-details" data-reveal>
-            <!-- Interactive Facility Zone Tabs -->
             <div class="zone-tabs" role="tablist" aria-label="Zona Sarana Latihan">
               <button class="zone-tab active" data-zone="court" role="tab" aria-selected="true">Main Court</button>
               <button class="zone-tab" data-zone="shooting" role="tab" aria-selected="false">Shooting Lab</button>
@@ -250,7 +299,7 @@
 
             <div class="zone-panel glass-card" id="zone-panel">
               <div class="zone-header">
-                <span class="zone-code" id="zone-code">ZONE 01</span>
+                <span class="mono-tag" id="zone-code">ZONE 01 // COURT</span>
                 <h3 id="zone-title">FIBA-Standard Maple Hardwood Court</h3>
               </div>
               <p id="zone-desc">
@@ -263,15 +312,14 @@
               </div>
             </div>
 
-            <!-- Interactive 3D Isometric Court Blueprint SVG -->
+            <!-- Interactive Facility Map SVG -->
             <div class="blueprint-card glass-card">
               <div class="blueprint-top">
-                <span>INTERACTIVE FACILITY MAP</span>
+                <span class="mono-tag">INTERACTIVE FACILITY MAP</span>
                 <span class="blueprint-hint">Klik zona pada denah</span>
               </div>
               <svg viewBox="0 0 420 200" class="court-svg" xmlns="http://www.w3.org/2000/svg">
                 <rect x="10" y="10" width="400" height="180" rx="12" fill="rgba(15,23,42,0.85)" stroke="rgba(251,191,36,0.35)" stroke-width="1.5"/>
-                <!-- Main Court -->
                 <g class="svg-zone active" data-zone="court">
                   <rect x="24" y="24" width="230" height="152" rx="6" fill="rgba(245,158,11,0.12)" stroke="#F59E0B" stroke-width="1.5"/>
                   <line x1="139" y1="24" x2="139" y2="176" stroke="rgba(251,191,36,0.5)" stroke-width="1.2"/>
@@ -280,17 +328,14 @@
                   <path d="M254 55 H213 V145 H254" fill="none" stroke="rgba(251,191,36,0.5)" stroke-width="1.2"/>
                   <text x="139" y="104" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="700">MAIN COURT</text>
                 </g>
-                <!-- Shooting Lab -->
                 <g class="svg-zone" data-zone="shooting">
                   <rect x="266" y="24" width="130" height="70" rx="6" fill="rgba(56,189,248,0.1)" stroke="rgba(56,189,248,0.6)" stroke-width="1.5"/>
                   <text x="331" y="63" text-anchor="middle" fill="#BAE6FD" font-size="10" font-weight="700">SHOOTING LAB</text>
                 </g>
-                <!-- S&C Turf -->
                 <g class="svg-zone" data-zone="strength">
                   <rect x="266" y="104" width="62" height="72" rx="6" fill="rgba(249,115,22,0.12)" stroke="rgba(249,115,22,0.6)" stroke-width="1.5"/>
                   <text x="297" y="144" text-anchor="middle" fill="#FED7AA" font-size="9" font-weight="700">S&amp;C TURF</text>
                 </g>
-                <!-- Tactical Lounge -->
                 <g class="svg-zone" data-zone="tactical">
                   <rect x="334" y="104" width="62" height="72" rx="6" fill="rgba(168,85,247,0.12)" stroke="rgba(168,85,247,0.6)" stroke-width="1.5"/>
                   <text x="365" y="144" text-anchor="middle" fill="#E9D5FF" font-size="9" font-weight="700">VIDEO LAB</text>
@@ -305,50 +350,68 @@
     <!-- Metode Latihan (Training Methodology) -->
     <section class="section" id="methodology">
       <div class="container">
-        <div class="section-header" data-reveal>
-          <span class="section-eyebrow">METODE LATIHAN</span>
-          <h2 class="section-title">KURIKULUM BERBASIS <span class="text-gradient">SPORT SCIENCE</span></h2>
+        <div class="section-header-editorial" data-reveal>
+          <div>
+            <span class="mono-tag">[03 // METODE LATIHAN]</span>
+            <h2 class="section-title">KURIKULUM BERBASIS <span class="text-gradient">SPORT SCIENCE</span></h2>
+          </div>
           <p class="section-subtitle">Setiap sesi latihan terstruktur dengan 4 pilar utama agar perkembangan teknik, fisik, dan kecerdasan bermain terukur secara nyata.</p>
         </div>
 
-        <div class="showcase-split reverse">
+        <div class="showcase-split">
           <div class="method-pillars" data-reveal>
-            <div class="pillar-card glass-card tilt-3d">
+            <div class="pillar-card glass-card tilt-3d" data-cursor="01">
               <div class="pillar-num">01</div>
               <div class="pillar-body">
-                <h3>Biomechanics &amp; Shooting Lab</h3>
+                <div class="pillar-head">
+                  <h3>Biomechanics &amp; Shooting Lab</h3>
+                  <span class="mono-tag">48° OPTIMAL ARC</span>
+                </div>
                 <p>Koreksi postur tembakan, sudut rilis optimal (45°–50°), keseimbangan kaki, serta repetisi bervolume tinggi menggunakan mesin pengumpan otomatis.</p>
               </div>
             </div>
 
-            <div class="pillar-card glass-card tilt-3d">
+            <div class="pillar-card glass-card tilt-3d" data-cursor="02">
               <div class="pillar-num">02</div>
               <div class="pillar-body">
-                <h3>Micro-Skill &amp; Reactive Handling</h3>
+                <div class="pillar-head">
+                  <h3>Micro-Skill &amp; Reactive Handling</h3>
+                  <span class="mono-tag">0.24s REACTION</span>
+                </div>
                 <p>Latihan kontrol bola di bawah tekanan, perubahan kecepatan (change of pace), finishing akrobatik, dan stimulasi lampu reaksi untuk pengambilan keputusan cepat.</p>
               </div>
             </div>
 
-            <div class="pillar-card glass-card tilt-3d">
+            <div class="pillar-card glass-card tilt-3d" data-cursor="03">
               <div class="pillar-num">03</div>
               <div class="pillar-body">
-                <h3>Game IQ &amp; Tactical Spacing</h3>
+                <div class="pillar-head">
+                  <h3>Game IQ &amp; Tactical Spacing</h3>
+                  <span class="mono-tag">READ &amp; REACT</span>
+                </div>
                 <p>Membaca pertahanan lawan (read &amp; react), eksekusi Pick &amp; Roll, transisi cepat, dan komunikasi pertahanan tim melalui simulasi 3v3 &amp; 5v5.</p>
               </div>
             </div>
 
-            <div class="pillar-card glass-card tilt-3d">
+            <div class="pillar-card glass-card tilt-3d" data-cursor="04">
               <div class="pillar-num">04</div>
               <div class="pillar-body">
-                <h3>Athletic Power &amp; Recovery</h3>
+                <div class="pillar-head">
+                  <h3>Athletic Power &amp; Recovery</h3>
+                  <span class="mono-tag">EXPLOSIVE S&amp;C</span>
+                </div>
                 <p>Peningkatan vertical jump, kelincahan lateral (agility ladder &amp; cone), stabilitas core, serta protokol pendinginan untuk mencegah cedera.</p>
               </div>
             </div>
           </div>
 
-          <div class="showcase-visual tilt-3d" data-reveal>
+          <div class="showcase-visual tilt-3d" data-reveal data-cursor="LAB">
             <div class="visual-frame">
               <img src="images/training-method.svg" alt="Ilustrasi Metode Latihan Modern Southstars Basketball" loading="lazy" />
+              <div class="visual-hud-top">
+                <span class="mono-tag">SIMULATION // TACTICAL HUD</span>
+                <span class="mono-tag">DATA-DRIVEN</span>
+              </div>
               <div class="visual-overlay">
                 <span class="overlay-chip">BIOMECHANIC TRACKING</span>
                 <span class="overlay-chip">PRO TACTICAL DRILLS</span>
@@ -364,7 +427,7 @@
       <div class="container">
         <div class="register-wrapper glass-card" data-reveal>
           <div class="register-info">
-            <span class="section-eyebrow">OPEN RECRUITMENT 2026</span>
+            <span class="mono-tag">[04 // OPEN RECRUITMENT 2026]</span>
             <h2 class="section-title">PENDAFTARAN <span class="text-gradient">ANGGOTA BARU</span></h2>
             <p class="register-desc">
               Bergabunglah bersama Southstars Basketball. Dapatkan sesi <strong>Free Trial &amp; Skill Assessment</strong> bersama tim pelatih berlisensi kami untuk menentukan divisi terbaik bagi Anda.
@@ -473,7 +536,7 @@
 
             <div class="form-error" id="form-error" role="alert" hidden></div>
 
-            <button type="submit" class="btn btn-primary btn-lg btn-block">
+            <button type="submit" class="btn btn-primary btn-lg btn-block magnetic" data-cursor="SUBMIT">
               <span>Kirim Pendaftaran &amp; Buat Tiket Trial</span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </button>
@@ -498,23 +561,23 @@
         <a href="https://www.instagram.com/southstars_basketball_" target="_blank" rel="noopener noreferrer">Instagram</a>
       </div>
       <div class="footer-copy">
-        <span>&copy; 2026 Southstars Basketball Club. All rights reserved.</span>
+        <span class="mono-tag">&copy; 2026 SOUTHSTARS BASKETBALL CLUB</span>
       </div>
     </div>
   </footer>
 
   <!-- Digital Trial Pass Modal -->
   <div class="modal-backdrop" id="pass-modal" hidden>
-    <div class="modal-card glass-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card glass-card holo-foil" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <button class="modal-close" id="modal-close" aria-label="Tutup">&times;</button>
       <div class="pass-header">
-        <span class="pass-badge">OFFICIAL TRIAL PASS</span>
+        <span class="pass-badge">OFFICIAL TRIAL PASS // 2026</span>
         <h3 id="modal-title">Pendaftaran Berhasil!</h3>
         <p>Tunjukkan tiket digital ini saat datang ke sesi trial pertama Anda atau konfirmasi via Instagram DM.</p>
       </div>
       <div class="pass-ticket" id="pass-ticket-details"></div>
       <div class="pass-actions">
-        <a href="https://www.instagram.com/southstars_basketball_" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+        <a href="https://www.instagram.com/southstars_basketball_" target="_blank" rel="noopener noreferrer" class="btn btn-primary magnetic">
           Konfirmasi via Instagram @southstars_basketball_
         </a>
         <button type="button" class="btn btn-glass" id="modal-done-btn">Tutup</button>
