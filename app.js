@@ -1,274 +1,273 @@
 import * as THREE from 'three';
 
 /* =========================================================
-   1. EDITORIAL PRELOADER & HERO TEXT REVEAL
+   1. SCROLL PROGRESS INDICATOR
    ========================================================= */
-function initPreloader() {
-  const preloader = document.getElementById('preloader');
-  const bar = document.getElementById('preloader-bar');
-  const pct = document.getElementById('preloader-pct');
-
-  if (!preloader) {
-    document.body.classList.add('loaded');
-    return;
-  }
-
-  let progress = 0;
-  const interval = setInterval(() => {
-    progress += Math.floor(Math.random() * 18) + 12;
-    if (progress >= 100) {
-      progress = 100;
-      clearInterval(interval);
-      if (bar) bar.style.width = '100%';
-      if (pct) pct.textContent = '100%';
-      setTimeout(() => {
-        preloader.classList.add('done');
-        document.body.classList.add('loaded');
-      }, 220);
-    } else {
-      if (bar) bar.style.width = `${progress}%`;
-      if (pct) pct.textContent = `${String(progress).padStart(2, '0')}%`;
-    }
-  }, 55);
-}
-
-/* =========================================================
-   2. CUSTOM MAGNETIC CURSOR & MAGNETIC BUTTONS
-   ========================================================= */
-function initMagneticCursor() {
-  const dot = document.getElementById('cursor-dot');
-  const ring = document.getElementById('cursor-ring');
-  const label = document.getElementById('cursor-label');
-  if (!dot || !ring || window.matchMedia('(pointer: coarse)').matches) return;
-
-  let mouseX = window.innerWidth / 2;
-  let mouseY = window.innerHeight / 2;
-  let ringX = mouseX;
-  let ringY = mouseY;
-
-  window.addEventListener('pointermove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    dot.style.left = `${mouseX}px`;
-    dot.style.top = `${mouseY}px`;
-  });
-
-  function renderCursor() {
-    ringX += (mouseX - ringX) * 0.16;
-    ringY += (mouseY - ringY) * 0.16;
-    ring.style.left = `${ringX}px`;
-    ring.style.top = `${ringY}px`;
-    requestAnimationFrame(renderCursor);
-  }
-  renderCursor();
-
-  document.querySelectorAll('[data-cursor]').forEach((el) => {
-    el.addEventListener('pointerenter', () => {
-      ring.classList.add('active');
-      if (label) label.textContent = el.dataset.cursor || '';
-    });
-    el.addEventListener('pointerleave', () => {
-      ring.classList.remove('active');
-      if (label) label.textContent = '';
-    });
-  });
-
-  document.querySelectorAll('.magnetic').forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      const rect = el.getBoundingClientRect();
-      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
-      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
-      el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-    });
-    el.addEventListener('pointerleave', () => {
-      el.style.transform = 'translate3d(0, 0, 0)';
-    });
-  });
-}
-
-/* =========================================================
-   3. SCROLL PROGRESS BAR & ANIMATED STAT COUNTERS
-   ========================================================= */
-function initScrollProgressAndCounters() {
+function initScrollProgress() {
   const bar = document.getElementById('scroll-progress');
+  if (!bar) return;
   window.addEventListener('scroll', () => {
-    if (!bar) return;
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     bar.style.width = `${(window.scrollY / max) * 100}%`;
   });
-
-  document.querySelectorAll('[data-counter]').forEach((el) => {
-    const target = Number(el.dataset.counter);
-    const suffix = el.dataset.suffix || '';
-    let current = 0;
-    const step = Math.max(1, Math.ceil(target / 35));
-    const timer = setInterval(() => {
-      current += step;
-      if (current >= target) {
-        current = target;
-        clearInterval(timer);
-      }
-      el.textContent = `${current}${suffix}`;
-    }, 30);
-  });
 }
 
 /* =========================================================
-   4. THREE.JS 3D MOTION BACKGROUND (BASKETBALL + ORBITING STARS + COURT GRID)
+   2. INTERACTIVE 3D HALF-COURT & SHOT-ARC MOCKUP (THREE.JS)
    ========================================================= */
-function initThreeScene() {
-  const canvas = document.getElementById('bg-3d-canvas');
+function initCourt3DMockup() {
+  const canvas = document.getElementById('court-3d-canvas');
   if (!canvas) return;
 
+  const container = canvas.parentElement;
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x04060d, 0.032);
 
-  const camera = new THREE.PerspectiveCamera(
-    55,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    100
-  );
-  camera.position.set(0, 1.2, 9.5);
+  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+  const camPresets = {
+    overview: { pos: new THREE.Vector3(5.6, 4.3, 6.2), target: new THREE.Vector3(0, 0.9, 0), label: 'FIBA HALF-COURT // LIVE' },
+    arc: { pos: new THREE.Vector3(0.4, 2.5, 7.6), target: new THREE.Vector3(0, 1.8, -0.8), label: '48° OPTIMAL SHOT ARC' },
+    rim: { pos: new THREE.Vector3(3.1, 3.1, -0.4), target: new THREE.Vector3(0, 2.4, -2.5), label: 'RIM & TEMPERED BACKBOARD' },
+  };
+  let activeCam = {
+    pos: camPresets.overview.pos.clone(),
+    target: camPresets.overview.target.clone(),
+  };
+  camera.position.copy(activeCam.pos);
 
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: true,
-    powerPreference: 'high-performance',
-  });
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
-  scene.add(ambientLight);
+  // Studio Arena Lighting
+  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
 
-  const goldLight = new THREE.PointLight(0xf59e0b, 42, 32);
-  goldLight.position.set(4.5, 4.5, 5.5);
-  scene.add(goldLight);
+  const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.4);
+  keyLight.position.set(5, 9, 6);
+  scene.add(keyLight);
 
-  const rimLight = new THREE.PointLight(0x38bdf8, 26, 28);
-  rimLight.position.set(-5.5, -2.5, 3);
-  scene.add(rimLight);
+  const rimSpot = new THREE.PointLight(0xf97316, 22, 16);
+  rimSpot.position.set(0, 4.5, -2.2);
+  scene.add(rimSpot);
 
-  // Procedural Basketball Texture
-  const ballTexCanvas = document.createElement('canvas');
-  ballTexCanvas.width = 512;
-  ballTexCanvas.height = 256;
-  const ctx = ballTexCanvas.getContext('2d');
+  const coolFill = new THREE.PointLight(0x94a3b8, 10, 18);
+  coolFill.position.set(-6, 3, 5);
+  scene.add(coolFill);
 
-  const grad = ctx.createLinearGradient(0, 0, 512, 256);
-  grad.addColorStop(0, '#ea580c');
-  grad.addColorStop(0.5, '#f97316');
-  grad.addColorStop(1, '#c2410c');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 256);
+  // Root Diorama Group (rotatable via drag)
+  const courtGroup = new THREE.Group();
+  scene.add(courtGroup);
 
-  ctx.fillStyle = 'rgba(0,0,0,0.12)';
-  for (let i = 0; i < 2400; i++) {
-    ctx.fillRect(Math.random() * 512, Math.random() * 256, 1.5, 1.5);
+  // 1) Procedural FIBA Half-Court Texture
+  const courtCanvas = document.createElement('canvas');
+  courtCanvas.width = 1024;
+  courtCanvas.height = 1024;
+  const ctx = courtCanvas.getContext('2d');
+
+  // Dark carbon-maple floor
+  ctx.fillStyle = '#141820';
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Subtle hardwood plank lines
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+  ctx.lineWidth = 2;
+  for (let y = 0; y < 1024; y += 24) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(1024, y);
+    ctx.stroke();
   }
 
-  ctx.strokeStyle = '#1e1b18';
+  // Painted Key / Lane
+  ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
+  ctx.fillRect(352, 80, 320, 380);
+
+  // Court Markings (Orange & Chalk White)
+  ctx.strokeStyle = '#f97316';
+  ctx.lineWidth = 7;
+  ctx.strokeRect(70, 80, 884, 864); // Outer boundary
+
+  // Key outline
+  ctx.strokeStyle = '#f5f5f4';
   ctx.lineWidth = 6;
+  ctx.strokeRect(352, 80, 320, 380);
+
+  // Free throw circle
   ctx.beginPath();
-  ctx.moveTo(0, 128);
-  ctx.lineTo(512, 128);
-  ctx.moveTo(256, 0);
-  ctx.lineTo(256, 256);
+  ctx.arc(512, 460, 120, 0, Math.PI * 2);
   ctx.stroke();
 
+  // Three-point arc
+  ctx.strokeStyle = '#f97316';
+  ctx.lineWidth = 7;
   ctx.beginPath();
-  ctx.ellipse(128, 128, 70, 118, 0, 0, Math.PI * 2);
+  ctx.moveTo(150, 80);
+  ctx.lineTo(150, 260);
+  ctx.arc(512, 220, 365, Math.PI * 0.96, Math.PI * 0.04, true);
+  ctx.lineTo(874, 80);
   ctx.stroke();
 
+  // Half-court circle & center star
+  ctx.strokeStyle = 'rgba(245, 245, 244, 0.45)';
   ctx.beginPath();
-  ctx.ellipse(384, 128, 70, 118, 0, 0, Math.PI * 2);
+  ctx.arc(512, 944, 130, Math.PI, Math.PI * 2);
   ctx.stroke();
 
-  const ballTexture = new THREE.CanvasTexture(ballTexCanvas);
-  const ballGeo = new THREE.SphereGeometry(1.65, 48, 48);
-  const ballMat = new THREE.MeshStandardMaterial({
-    map: ballTexture,
-    roughness: 0.45,
-    metalness: 0.14,
+  const courtTex = new THREE.CanvasTexture(courtCanvas);
+  const slabGeo = new THREE.BoxGeometry(6.8, 0.24, 6.8);
+  const slabMat = new THREE.MeshStandardMaterial({
+    map: courtTex,
+    roughness: 0.42,
+    metalness: 0.15,
   });
-  const basketball = new THREE.Mesh(ballGeo, ballMat);
-  basketball.position.set(2.4, 0.2, 0);
-  scene.add(basketball);
+  const courtSlab = new THREE.Mesh(slabGeo, slabMat);
+  courtSlab.position.y = -0.12;
+  courtGroup.add(courtSlab);
 
-  // Orbital Rings + 3D Star Satellites
-  const ringGeo = new THREE.TorusGeometry(2.35, 0.018, 16, 100);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.58 });
-  const orbitRing1 = new THREE.Mesh(ringGeo, ringMat);
-  orbitRing1.rotation.x = Math.PI * 0.38;
-  orbitRing1.rotation.y = Math.PI * 0.15;
-  basketball.add(orbitRing1);
+  // 2) 3D Basketball Hoop, Stanchion & Tempered Backboard
+  const hoopGroup = new THREE.Group();
+  hoopGroup.position.set(0, 0, -2.85);
+  courtGroup.add(hoopGroup);
 
-  const ringGeo2 = new THREE.TorusGeometry(2.8, 0.012, 16, 100);
-  const ringMat2 = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 });
-  const orbitRing2 = new THREE.Mesh(ringGeo2, ringMat2);
-  orbitRing2.rotation.x = -Math.PI * 0.3;
-  orbitRing2.rotation.z = Math.PI * 0.25;
-  basketball.add(orbitRing2);
+  const postMat = new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.65, roughness: 0.3 });
+  const stanchion = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.75, 0.18), postMat);
+  stanchion.position.set(0, 1.375, -0.45);
+  hoopGroup.add(stanchion);
 
-  // Orbiting 3D Star Nodes (Octahedrons)
-  const satGroup = new THREE.Group();
-  const satGeo = new THREE.OctahedronGeometry(0.11, 0);
-  const satMat = new THREE.MeshStandardMaterial({
-    color: 0xfde68a,
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.65,
-    metalness: 0.5,
-    roughness: 0.2,
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.55), postMat);
+  arm.position.set(0, 2.55, -0.2);
+  hoopGroup.add(arm);
+
+  // Tempered glass backboard
+  const boardGeo = new THREE.BoxGeometry(1.45, 0.95, 0.05);
+  const boardMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe2e8f0,
+    transparent: true,
+    opacity: 0.28,
+    roughness: 0.1,
+    metalness: 0.1,
   });
-  for (let i = 0; i < 6; i++) {
-    const sat = new THREE.Mesh(satGeo, satMat);
-    const angle = (i / 6) * Math.PI * 2;
-    sat.position.set(Math.cos(angle) * 2.55, Math.sin(angle * 2) * 0.5, Math.sin(angle) * 2.55);
-    satGroup.add(sat);
-  }
-  basketball.add(satGroup);
+  const backboard = new THREE.Mesh(boardGeo, boardMat);
+  backboard.position.set(0, 2.65, 0.08);
+  hoopGroup.add(backboard);
 
-  // 3D Perspective Court Grid Floor
-  const gridHelper = new THREE.GridHelper(38, 38, 0xf59e0b, 0x1e293b);
-  gridHelper.position.set(0, -3.2, -4);
-  gridHelper.material.transparent = true;
-  gridHelper.material.opacity = 0.35;
-  scene.add(gridHelper);
+  // Backboard frame
+  const boardEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(boardGeo),
+    new THREE.LineBasicMaterial({ color: 0xf5f5f4 })
+  );
+  boardEdges.position.copy(backboard.position);
+  hoopGroup.add(boardEdges);
 
-  // Southstars 3D Starfield Particles
-  const starCount = 480;
-  const starPositions = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    starPositions[i * 3] = (Math.random() - 0.5) * 28;
-    starPositions[i * 3 + 1] = (Math.random() - 0.5) * 18;
-    starPositions[i * 3 + 2] = (Math.random() - 0.5) * 20 - 3;
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-  const starMat = new THREE.PointsMaterial({ color: 0xfde68a, size: 0.06, transparent: true, opacity: 0.78 });
-  const stars = new THREE.Points(starGeo, starMat);
-  scene.add(stars);
+  // Shooter square
+  const sqEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(0.48, 0.36, 0.06)),
+    new THREE.LineBasicMaterial({ color: 0xf97316 })
+  );
+  sqEdges.position.set(0, 2.48, 0.08);
+  hoopGroup.add(sqEdges);
 
-  let targetX = 0;
-  let targetY = 0;
-  let scrollProgress = 0;
+  // Orange Rim
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.24, 0.024, 16, 48),
+    new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x9a3412, roughness: 0.25 })
+  );
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(0, 2.34, 0.34);
+  hoopGroup.add(rim);
+
+  // Stylized Net Wireframe
+  const netGeo = new THREE.CylinderGeometry(0.23, 0.14, 0.38, 12, 1, true);
+  const netMesh = new THREE.LineSegments(
+    new THREE.WireframeGeometry(netGeo),
+    new THREE.LineBasicMaterial({ color: 0xf5f5f4, transparent: true, opacity: 0.55 })
+  );
+  netMesh.position.set(0, 2.15, 0.34);
+  hoopGroup.add(netMesh);
+
+  // 3) 48° Parabolic Shot-Arc Trajectory + Animated 3D Basketball
+  const shotCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 1.35, 2.35),   // Shooter release near 3pt line
+    new THREE.Vector3(0, 3.25, 0.85),   // Peak arc (~48 deg)
+    new THREE.Vector3(0, 2.45, -2.48),  // Swish entry above rim
+  ]);
+
+  const arcGeo = new THREE.TubeGeometry(shotCurve, 48, 0.018, 8, false);
+  const arcMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.72 });
+  const arcMesh = new THREE.Mesh(arcGeo, arcMat);
+  courtGroup.add(arcMesh);
+
+  // Procedural Basketball
+  const ballTexCanvas = document.createElement('canvas');
+  ballTexCanvas.width = 256;
+  ballTexCanvas.height = 128;
+  const bctx = ballTexCanvas.getContext('2d');
+  bctx.fillStyle = '#ea580c';
+  bctx.fillRect(0, 0, 256, 128);
+  bctx.strokeStyle = '#18181b';
+  bctx.lineWidth = 4;
+  bctx.beginPath();
+  bctx.moveTo(0, 64); bctx.lineTo(256, 64);
+  bctx.moveTo(128, 0); bctx.lineTo(128, 128);
+  bctx.stroke();
+
+  const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 32, 32),
+    new THREE.MeshStandardMaterial({
+      map: new THREE.CanvasTexture(ballTexCanvas),
+      roughness: 0.45,
+      metalness: 0.1,
+    })
+  );
+  courtGroup.add(ball);
+
+  // Drag-to-orbit state
+  let isDragging = false;
+  let prevX = 0;
+  let targetRotY = -0.22;
+  let currentRotY = -0.22;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    prevX = e.clientX;
+  });
 
   window.addEventListener('pointermove', (e) => {
-    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
-    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+    if (!isDragging) return;
+    const dx = e.clientX - prevX;
+    prevX = e.clientX;
+    targetRotY += dx * 0.008;
   });
 
-  window.addEventListener('scroll', () => {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    scrollProgress = window.scrollY / maxScroll;
+  window.addEventListener('pointerup', () => {
+    isDragging = false;
+  });
+
+  // Camera Preset Buttons
+  const camPills = document.querySelectorAll('.cam-pill');
+  const camStatus = document.getElementById('cam-status');
+  camPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const preset = camPresets[pill.dataset.cam];
+      if (!preset) return;
+      camPills.forEach((p) => p.classList.toggle('active', p === pill));
+      activeCam.pos.copy(preset.pos);
+      activeCam.target.copy(preset.target);
+      if (camStatus) camStatus.textContent = preset.label;
+      if (pill.dataset.cam === 'arc') targetRotY = -0.45;
+      if (pill.dataset.cam === 'rim') targetRotY = 0.25;
+      if (pill.dataset.cam === 'overview') targetRotY = -0.22;
+    });
   });
 
   window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(w, h);
   });
 
   const clock = new THREE.Clock();
@@ -277,33 +276,22 @@ function initThreeScene() {
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
-    basketball.rotation.y += 0.0055;
-    basketball.rotation.x = Math.sin(t * 0.5) * 0.16;
-    basketball.position.y = Math.sin(t * 1.1) * 0.22 + 0.15;
+    if (!isDragging) {
+      targetRotY += 0.0014;
+    }
+    currentRotY += (targetRotY - currentRotY) * 0.08;
+    courtGroup.rotation.y = currentRotY;
 
-    const responsiveBaseX = window.innerWidth < 980 ? 0 : 2.5;
-    basketball.position.x = THREE.MathUtils.lerp(
-      basketball.position.x,
-      responsiveBaseX - scrollProgress * 4.0,
-      0.05
-    );
-    basketball.position.z = THREE.MathUtils.lerp(
-      basketball.position.z,
-      -scrollProgress * 3.8,
-      0.05
-    );
+    // Animate basketball along the 48-degree shot arc
+    const progress = (t * 0.42) % 1;
+    const pt = shotCurve.getPointAt(progress);
+    ball.position.copy(pt);
+    ball.rotation.x -= 0.09;
+    ball.rotation.z += 0.03;
 
-    orbitRing1.rotation.z += 0.006;
-    orbitRing2.rotation.y -= 0.005;
-    satGroup.rotation.y += 0.01;
-    satGroup.rotation.x = Math.sin(t * 0.6) * 0.25;
-
-    stars.rotation.y = t * 0.018 + targetX * 0.06;
-    stars.rotation.x = targetY * 0.04;
-
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX * 0.55, 0.04);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 1.2 - targetY * 0.35, 0.04);
-    camera.lookAt(0, 0, 0);
+    // Smooth camera interpolation
+    camera.position.lerp(activeCam.pos, 0.06);
+    camera.lookAt(activeCam.target);
 
     renderer.render(scene, camera);
   }
@@ -312,50 +300,7 @@ function initThreeScene() {
 }
 
 /* =========================================================
-   5. 3D PERSPECTIVE TILT CARDS
-   ========================================================= */
-function init3DTilt() {
-  const cards = document.querySelectorAll('.tilt-3d');
-  cards.forEach((card) => {
-    card.addEventListener('pointermove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const rotateY = ((x / rect.width) - 0.5) * 12;
-      const rotateX = ((y / rect.height) - 0.5) * -12;
-
-      card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(6px)`;
-      card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
-      card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
-    });
-
-    card.addEventListener('pointerleave', () => {
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
-    });
-  });
-}
-
-/* =========================================================
-   6. SCROLL REVEAL ANIMATIONS
-   ========================================================= */
-function initScrollReveal() {
-  const els = document.querySelectorAll('[data-reveal]');
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('revealed');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12 }
-  );
-  els.forEach((el) => observer.observe(el));
-}
-
-/* =========================================================
-   7. INTERACTIVE FACILITY ZONES (SARANA LATIHAN)
+   3. INTERACTIVE FACILITY ZONES (SARANA LATIHAN)
    ========================================================= */
 const FACILITY_ZONES = {
   court: {
@@ -403,15 +348,19 @@ function initFacilityZones() {
     });
 
     svgZones.forEach((z) => {
-      z.classList.toggle('active', z.dataset.zone === key);
+      const active = z.dataset.zone === key;
+      z.classList.toggle('active', active);
+      const rect = z.querySelector('rect');
+      if (rect) {
+        rect.setAttribute('stroke', active ? '#F97316' : 'rgba(255,255,255,0.28)');
+        rect.setAttribute('fill', active ? 'rgba(249,115,22,0.12)' : 'rgba(255,255,255,0.04)');
+      }
     });
 
     codeEl.textContent = data.code;
     titleEl.textContent = data.title;
     descEl.textContent = data.desc;
-    specsEl.innerHTML = data.specs
-      .map((s) => `<div class="spec-pill">${s}</div>`)
-      .join('');
+    specsEl.innerHTML = data.specs.map((s) => `<span class="spec-chip">${s}</span>`).join('');
   }
 
   tabs.forEach((t) => t.addEventListener('click', () => selectZone(t.dataset.zone)));
@@ -419,7 +368,7 @@ function initFacilityZones() {
 }
 
 /* =========================================================
-   8. MOBILE NAV & PROGRAM AUTO-SELECT
+   4. MOBILE NAV & PROGRAM AUTO-SELECT
    ========================================================= */
 function initNavAndPrograms() {
   const toggle = document.getElementById('menu-toggle');
@@ -436,7 +385,7 @@ function initNavAndPrograms() {
   }
 
   const programSelect = document.getElementById('program');
-  document.querySelectorAll('.card-link[data-program]').forEach((link) => {
+  document.querySelectorAll('.text-action[data-program]').forEach((link) => {
     link.addEventListener('click', () => {
       if (programSelect) {
         programSelect.value = link.dataset.program;
@@ -446,7 +395,7 @@ function initNavAndPrograms() {
 }
 
 /* =========================================================
-   9. MEMBER REGISTRATION & DIGITAL TRIAL PASS
+   5. MEMBER REGISTRATION & DIGITAL TRIAL PASS
    ========================================================= */
 function initRegistration() {
   const form = document.getElementById('registration-form');
@@ -539,12 +488,8 @@ function initRegistration() {
    BOOT
    ========================================================= */
 document.addEventListener('DOMContentLoaded', () => {
-  initPreloader();
-  initMagneticCursor();
-  initScrollProgressAndCounters();
-  initThreeScene();
-  init3DTilt();
-  initScrollReveal();
+  initScrollProgress();
+  initCourt3DMockup();
   initFacilityZones();
   initNavAndPrograms();
   initRegistration();
