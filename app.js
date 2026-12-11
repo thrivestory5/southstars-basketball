@@ -13,6 +13,159 @@ function initScrollProgress() {
 }
 
 /* =========================================================
+   1B. REFERO-ALIGNED FULL-SCREEN 3D BACKGROUND (THREE.JS)
+   ========================================================= */
+function initBackground3D() {
+  const canvas = document.getElementById('bg-3d-canvas');
+  if (!canvas) return;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x07080a, 0.036);
+
+  const camera = new THREE.PerspectiveCamera(
+    52,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100
+  );
+  camera.position.set(0, 1.4, 10.5);
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  // Disciplined Carbon + Championship Orange Lighting (no indigo/violet)
+  scene.add(new THREE.AmbientLight(0xf5f5f4, 0.45));
+
+  const orangeKey = new THREE.PointLight(0xf97316, 36, 32);
+  orangeKey.position.set(5, 4.5, 5);
+  scene.add(orangeKey);
+
+  const chalkFill = new THREE.PointLight(0xe5e7eb, 16, 28);
+  chalkFill.position.set(-6, -2, 4);
+  scene.add(chalkFill);
+
+  // Architectural 3D Wireframe Basketball + Precision Orbital Rings
+  const ballTexCanvas = document.createElement('canvas');
+  ballTexCanvas.width = 512;
+  ballTexCanvas.height = 256;
+  const ctx = ballTexCanvas.getContext('2d');
+  ctx.fillStyle = '#18181b';
+  ctx.fillRect(0, 0, 512, 256);
+  ctx.strokeStyle = '#f97316';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(0, 128); ctx.lineTo(512, 128);
+  ctx.moveTo(256, 0); ctx.lineTo(256, 256);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(128, 128, 70, 118, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(384, 128, 70, 118, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const bgBall = new THREE.Mesh(
+    new THREE.SphereGeometry(2.1, 44, 44),
+    new THREE.MeshStandardMaterial({
+      map: new THREE.CanvasTexture(ballTexCanvas),
+      roughness: 0.55,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 0.72,
+    })
+  );
+  bgBall.position.set(-3.2, 0.3, -2.5);
+  scene.add(bgBall);
+
+  const ring1 = new THREE.Mesh(
+    new THREE.TorusGeometry(2.85, 0.014, 16, 100),
+    new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.45 })
+  );
+  ring1.rotation.x = Math.PI * 0.38;
+  bgBall.add(ring1);
+
+  const ring2 = new THREE.Mesh(
+    new THREE.TorusGeometry(3.35, 0.01, 16, 100),
+    new THREE.MeshBasicMaterial({ color: 0xf5f5f4, transparent: true, opacity: 0.2 })
+  );
+  ring2.rotation.x = -Math.PI * 0.32;
+  ring2.rotation.y = Math.PI * 0.22;
+  bgBall.add(ring2);
+
+  // Perspective Court Grid
+  const grid = new THREE.GridHelper(44, 44, 0xf97316, 0x1f2937);
+  grid.position.set(0, -3.5, -5);
+  grid.material.transparent = true;
+  grid.material.opacity = 0.28;
+  scene.add(grid);
+
+  // Subtle Championship Sparks
+  const count = 320;
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 30;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 18;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 20 - 4;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const stars = new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({ color: 0xf97316, size: 0.055, transparent: true, opacity: 0.65 })
+  );
+  scene.add(stars);
+
+  let pointerX = 0;
+  let pointerY = 0;
+  let scrollRatio = 0;
+
+  window.addEventListener('pointermove', (e) => {
+    pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+    pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  window.addEventListener('scroll', () => {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    scrollRatio = window.scrollY / max;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    bgBall.rotation.y += 0.0035;
+    bgBall.rotation.x = Math.sin(t * 0.4) * 0.14;
+    bgBall.position.y = Math.sin(t * 0.9) * 0.2 + 0.2;
+    bgBall.position.x = THREE.MathUtils.lerp(bgBall.position.x, -3.2 + scrollRatio * 6.4, 0.05);
+    bgBall.position.z = THREE.MathUtils.lerp(bgBall.position.z, -2.5 - scrollRatio * 3.0, 0.05);
+
+    ring1.rotation.z += 0.004;
+    ring2.rotation.y -= 0.0035;
+
+    stars.rotation.y = t * 0.012 + pointerX * 0.04;
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointerX * 0.45, 0.04);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 1.4 - pointerY * 0.25, 0.04);
+    camera.lookAt(0, 0, -2);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+}
+
+/* =========================================================
    2. INTERACTIVE 3D HALF-COURT & SHOT-ARC MOCKUP (THREE.JS)
    ========================================================= */
 function initCourt3DMockup() {
@@ -489,6 +642,7 @@ function initRegistration() {
    ========================================================= */
 document.addEventListener('DOMContentLoaded', () => {
   initScrollProgress();
+  initBackground3D();
   initCourt3DMockup();
   initFacilityZones();
   initNavAndPrograms();
